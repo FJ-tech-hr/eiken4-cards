@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="英検4級">
+<meta name="theme-color" content="#2448c9">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>英検4級 単語カード</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: やさしく元気。小学生が毎日さわる道具
+   IDEA: リングでとじた単語カード
+   PICTURE: 大きな黄色いカード1枚（リング穴つき）とスピーカーボタン
+   COLOUR and TYPE: コバルトの地、黄色のカード、オレンジの差し色／Zen Maru Gothic＋Nunito
+   LAYOUT: 上に進み具合、中央にカード、下に大きな○×、その下に設定と単語一覧 */
+:root{color-scheme:light dark;--bg:light-dark(#2448c9,#0e1a45);--panel:light-dark(#ffffff,#16214a);--ink:light-dark(#15213f,#eef2ff);--mut:light-dark(#5a6684,#a8b3d8);--line:light-dark(#e1e6f3,#2a3768);--card:#ffdf5e;--cardink:#1d1b16;--acc:#ff6a33;--blue:light-dark(#2448c9,#8fb0ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip}
+.en{font-family:Nunito,"Zen Maru Gothic",sans-serif}
+.top{padding:calc(clamp(18px,3vw,36px) + env(safe-area-inset-top)) max(4vw,14px,env(safe-area-inset-right)) 28px max(4vw,14px,env(safe-area-inset-left));color:#fff;max-width:760px;margin:0 auto}
+.head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(22px,4vw,30px);line-height:1.1;margin:0;font-weight:900}
+.stats{font-size:14px;opacity:.92}
+.stats b{font-size:20px}
+.bar{height:10px;background:rgba(255,255,255,.22);border-radius:6px;margin:12px 0 18px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--card);border-radius:6px;transition:width .4s}
+.card{position:relative;background:var(--card);color:var(--cardink);border-radius:20px;padding:46px clamp(18px,4vw,36px) 26px;min-height:330px;box-shadow:0 10px 0 rgba(0,0,0,.18),0 24px 40px rgba(0,0,0,.18);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.card::before,.card::after{content:"";position:absolute;top:16px;width:16px;height:16px;border-radius:50%;background:var(--bg);box-shadow:inset 0 2px 3px rgba(0,0,0,.35)}
+.card::before{left:22px}.card::after{left:48px}
+.tag{position:absolute;top:14px;right:18px;font-size:13px;color:#6b5a14}
+.cnt{position:absolute;bottom:12px;right:18px;font-size:13px;color:#6b5a14}
+.word{font-size:clamp(34px,8vw,56px);font-weight:900;line-height:1.05;margin:6px 0 4px;overflow-wrap:anywhere}
+.mean{font-size:clamp(20px,4.6vw,28px);font-weight:900;margin:4px 0 14px}
+.ex{background:rgba(255,255,255,.55);border-radius:12px;padding:10px 14px;max-width:520px;width:100%;text-align:left;display:flex;gap:10px;align-items:center}
+.ex p{margin:0}.ex .e{font-size:17px}.ex .j{font-size:14px;color:#5c5333}
+.hint{font-size:18px;font-weight:700;margin:12px 0 0;color:#4f4519}
+.spk{width:112px;height:112px;border-radius:50%;border:0;background:var(--blue);color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.spk.sm{width:44px;height:44px;flex:none;box-shadow:none}
+.spk:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.spk svg{width:52%;height:52%}
+.btns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:18px}
+.btns.one{grid-template-columns:minmax(0,1fr)}
+button{font:inherit}
+.big{min-height:60px;border-radius:16px;border:0;font-size:20px;font-weight:900;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.22)}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.22)}
+.ok{background:#fff;color:#2448c9}.ng{background:var(--acc);color:#fff}.go{background:var(--card);color:var(--cardink)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.keys{font-size:13px;opacity:.8;text-align:center;margin-top:10px}
+.low{background:var(--panel);border-radius:24px 24px 0 0;padding:clamp(22px,3vw,36px) max(4vw,14px) calc(48px + env(safe-area-inset-bottom))}
+.in{max-width:760px;margin:0 auto}
+h2{font-size:22px;margin:0 0 12px}
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 16px;margin-bottom:28px}
+label{font-size:14px;color:var(--mut);display:block;margin-bottom:4px}
+select,input{width:100%;min-height:44px;font:inherit;font-size:16px;color:var(--ink);background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:6px 10px}
+.seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{flex:1;min-height:40px;border:0;background:transparent;color:var(--ink);cursor:pointer;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--blue);color:light-dark(#fff,#0e1a45);font-weight:700}
+.note{font-size:13px;color:var(--mut)}
+table{width:100%;border-collapse:collapse}
+th{font-size:13px;color:var(--mut);text-align:left;font-weight:500;padding:6px 8px;border-bottom:2px solid var(--line)}
+td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td .w{font-weight:800;font-size:17px;background:none;border:0;color:var(--blue);cursor:pointer;padding:0;text-align:left}
+.lv{white-space:nowrap;letter-spacing:2px;color:var(--acc)}
+.done ul{list-style:none;padding:0;margin:10px 0 0;text-align:left;max-width:420px;width:100%}
+.done li{padding:6px 0;border-bottom:1px dashed rgba(0,0,0,.2);display:flex;justify-content:space-between;gap:10px}
+.warn{background:#fff3cd;color:#5c4400;border-radius:12px;padding:10px 14px;margin-bottom:14px;font-size:14px}
+.flip{animation:fl .28s ease-out}
+@keyframes fl{from{transform:rotateX(18deg);opacity:.6}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.flip{animation:none}.bar i{transition:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:5.5em;margin-inline-start:-6em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}.stack tr{border-bottom:1px solid var(--line)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<section class="top">
+  <div class="head">
+    <h1>英検4級 リスニング単語カード</h1>
+    <div class="stats">おぼえた <b id="sLearn">0</b> / <span id="sAll">0</span>語　今日の復習 <b id="sDue">0</b></div>
+  </div>
+  <div class="bar"><i id="barI" style="width:0"></i></div>
+  <div id="warn"></div>
+  <div class="card" id="card" aria-live="polite"></div>
+  <div id="ctrl"></div>
+  <div class="keys">キーボード：スペース＝こたえ／1＝まだ／2＝わかった／R＝もう一度きく</div>
+</section>
+<section class="low"><div class="in">
+  <h2>せってい</h2>
+  <div class="set">
+    <div><label for="cat">カテゴリ</label><select id="cat"></select></div>
+    <div><label>やりかた</label><div class="seg" id="mode"><button data-v="listen">聞いて答える</button><button data-v="read">見て答える</button></div></div>
+    <div><label>読み上げの速さ</label><div class="seg" id="rate"><button data-v="0.9">ふつう</button><button data-v="0.7">ゆっくり</button></div></div>
+    <div><label>1回の枚数</label><div class="seg" id="num"><button data-v="10">10枚</button><button data-v="20">20枚</button></div></div>
+  </div>
+  <p class="note">まちがえた単語はすぐにまた出て、わかった単語は1日→2日→4日→7日→14日→30日と間をあけて出ます。3回つづけて「わかった」で「おぼえた」になります。記録はこの端末のブラウザにだけ保存されます。</p>
+  <h2 style="margin-top:28px">単語いちらん</h2>
+  <div style="margin-bottom:10px"><label for="q">さがす（英語・日本語）</label><input id="q" type="search" placeholder="例：school、天気"></div>
+  <table class="stack"><thead><tr><th>単語</th><th>意味</th><th>例文</th><th>おぼえ度</th></tr></thead><tbody id="list"></tbody></table>
+</div></section>
+
+<script>
+{
+const CATS=[["q","会話でよく使う表現"],["p","人・家族"],["s","学校"],["h","家・持ち物"],["f","食べ物"],["t","時・曜日・月"],["n","数・日付"],["w","天気・季節"],["a","しゅみ・スポーツ"],["pl","場所・乗り物"],["v","動詞（動き）"],["j","ようす・回数"]];
+const RAW={
+q:`what|何|What is your favorite color?|あなたの好きな色は何ですか。
+who|だれ|Who is that girl?|あの女の子はだれですか。
+where|どこ|Where is my bag?|私のかばんはどこですか。
+when|いつ|When is your birthday?|あなたの誕生日はいつですか。
+why|なぜ|Why are you tired?|なぜつかれているのですか。
+how|どうやって・どう|How do you go to school?|どうやって学校に行きますか。
+which|どちら|Which cake do you want?|どちらのケーキがほしいですか。
+whose|だれの|Whose pen is this?|これはだれのペンですか。
+how much|いくら|How much is this T-shirt?|このTシャツはいくらですか。
+how many|いくつ|How many dogs do you have?|犬を何びき飼っていますか。
+how long|どのくらいの長さ・時間|How long is the movie?|その映画はどのくらいの長さですか。
+how old|何さい|How old is your brother?|お兄さんは何さいですか。
+what time|何時|What time do you get up?|何時に起きますか。
+May I ~?|〜してもいいですか|May I use your pen?|ペンを使ってもいいですか。
+Can you ~?|〜してくれますか|Can you help me?|手伝ってくれますか。
+Shall we ~?|（いっしょに）〜しましょうか|Shall we go to the park?|公園に行きましょうか。
+Let's ~.|〜しよう|Let's eat lunch.|お昼ごはんを食べよう。
+Would you like ~?|〜はいかがですか|Would you like some tea?|お茶はいかがですか。
+I'd like ~.|〜がほしいです|I'd like a hamburger.|ハンバーガーがほしいです。
+Sure.|いいよ|Sure. I can help you.|いいよ。手伝えるよ。
+Of course.|もちろん|Of course, you can.|もちろん、いいですよ。
+That's a good idea.|それはいい考えだね|That's a good idea. Let's go.|いい考えだね。行こう。
+Here you are.|はい、どうぞ|Here you are. It's for you.|はい、どうぞ。あなたにです。
+No, thanks.|いいえ、けっこうです|No, thanks. I'm full.|いいえ、けっこうです。おなかがいっぱいです。
+Me, too.|わたしも|I like cats. Me, too.|ねこが好き。わたしも。
+Excuse me.|すみません|Excuse me. Where is the station?|すみません。駅はどこですか。
+I'm sorry.|ごめんなさい|I'm sorry. I'm late.|ごめんなさい。おくれました。
+I see.|なるほど・わかった|I see. Thank you.|なるほど。ありがとう。`,
+p:`mother|母・お母さん|My mother is a nurse.|私の母は看護師です。
+father|父・お父さん|My father cooks dinner on Sundays.|父は日曜日に夕食を作ります。
+brother|兄・弟|My brother plays baseball.|兄は野球をします。
+sister|姉・妹|My sister is eight years old.|妹は8さいです。
+grandmother|祖母・おばあさん|My grandmother lives in Osaka.|祖母は大阪に住んでいます。
+grandfather|祖父・おじいさん|My grandfather likes fishing.|祖父はつりが好きです。
+aunt|おば|My aunt is a teacher.|おばは先生です。
+uncle|おじ|My uncle has a big car.|おじは大きな車を持っています。
+cousin|いとこ|My cousin lives in Canada.|いとこはカナダに住んでいます。
+friend|友だち|Ken is my best friend.|ケンは私の親友です。
+classmate|クラスメート|She is my classmate.|彼女は私のクラスメートです。
+teacher|先生|Ms. Brown is our English teacher.|ブラウン先生は私たちの英語の先生です。
+student|生徒・学生|There are thirty students in my class.|私のクラスには30人の生徒がいます。
+doctor|医者|The doctor is very kind.|そのお医者さんはとてもやさしいです。
+nurse|看護師|She wants to be a nurse.|彼女は看護師になりたいです。
+police officer|警察官|The police officer helped me.|警察官が助けてくれました。
+pilot|パイロット|I want to be a pilot.|パイロットになりたいです。
+player|選手|He is a good soccer player.|彼はじょうずなサッカー選手です。
+child|子ども|The child is playing in the park.|その子どもは公園で遊んでいます。
+people|人々|Many people come to this festival.|たくさんの人がこのお祭りに来ます。`,
+s:`school|学校|I walk to school every day.|毎日歩いて学校に行きます。
+class|授業・クラス|We have five classes today.|今日は授業が5つあります。
+homework|宿題|I do my homework after dinner.|夕食のあとに宿題をします。
+test|テスト|We have a math test tomorrow.|明日、算数のテストがあります。
+subject|教科|What subject do you like?|どの教科が好きですか。
+math|算数・数学|Math is my favorite subject.|算数がいちばん好きな教科です。
+science|理科|We study science on Tuesdays.|火曜日に理科を勉強します。
+history|歴史|I like Japanese history.|日本の歴史が好きです。
+music|音楽|We sing songs in music class.|音楽の授業で歌を歌います。
+art|図工・美術|I drew a cat in art class.|図工の時間にねこをかきました。
+P.E.|体育|We play basketball in P.E.|体育でバスケットボールをします。
+English|英語|I study English every day.|毎日英語を勉強します。
+library|図書館|I read books in the library.|図書館で本を読みます。
+classroom|教室|Our classroom is on the second floor.|私たちの教室は2階にあります。
+gym|体育館|The students are in the gym.|生徒たちは体育館にいます。
+club|クラブ・部活動|I'm in the tennis club.|テニス部に入っています。
+notebook|ノート|Write your name on your notebook.|ノートに名前を書きなさい。
+dictionary|辞書|Can I use your dictionary?|辞書を使ってもいいですか。
+textbook|教科書|Open your textbook to page ten.|教科書の10ページを開きなさい。
+lunch|昼食・お昼ごはん|We eat lunch at twelve.|12時に昼食を食べます。
+lesson|レッスン・授業|I have a piano lesson on Fridays.|金曜日にピアノのレッスンがあります。
+question|質問・問題|Can I ask a question?|質問してもいいですか。
+answer|答え・答える|I know the answer.|答えがわかります。
+school trip|遠足・修学旅行|Our school trip is next month.|遠足は来月です。
+festival|お祭り|The school festival is in October.|学園祭は10月です。`,
+h:`house|家|My house is near the station.|私の家は駅の近くです。
+room|部屋|My room is small.|私の部屋は小さいです。
+kitchen|台所|Mom is in the kitchen.|お母さんは台所にいます。
+bedroom|寝室|My bedroom is upstairs.|寝室は2階にあります。
+bathroom|ふろ場・トイレ|Where is the bathroom?|トイレはどこですか。
+garden|庭|We have flowers in our garden.|庭に花があります。
+door|ドア|Please close the door.|ドアを閉めてください。
+window|まど|Can you open the window?|まどを開けてくれますか。
+table|テーブル|The cake is on the table.|ケーキはテーブルの上にあります。
+chair|いす|Sit on this chair.|このいすにすわって。
+clock|時計（置き時計・かけ時計）|The clock is on the wall.|時計はかべにかかっています。
+picture|写真・絵|Look at this picture.|この写真を見て。
+camera|カメラ|I got a new camera.|新しいカメラをもらいました。
+computer|コンピューター|My father uses a computer at work.|父は仕事でコンピューターを使います。
+bag|かばん|This bag is very heavy.|このかばんはとても重いです。
+key|かぎ|I can't find my key.|かぎが見つかりません。
+umbrella|かさ|Take your umbrella. It's rainy.|かさを持っていって。雨だよ。
+box|箱|What's in the box?|箱の中に何がありますか。
+cup|カップ・〜ぱい|I want a cup of tea.|お茶を1ぱいほしいです。
+letter|手紙|I wrote a letter to my grandmother.|祖母に手紙を書きました。
+present|プレゼント|This present is for you.|このプレゼントはあなたにです。
+money|お金|I don't have much money.|お金をあまり持っていません。
+ticket|チケット・切符|I have two tickets for the concert.|コンサートのチケットが2枚あります。
+map|地図|Let's look at the map.|地図を見よう。
+magazine|雑誌|She is reading a magazine.|彼女は雑誌を読んでいます。`,
+f:`breakfast|朝食・朝ごはん|I eat breakfast at seven.|7時に朝食を食べます。
+dinner|夕食・晩ごはん|What's for dinner?|晩ごはんは何？
+food|食べ物|I like Italian food.|イタリア料理が好きです。
+water|水|Can I have some water?|水をもらえますか。
+milk|牛乳|I drink milk every morning.|毎朝牛乳を飲みます。
+juice|ジュース|I'd like orange juice.|オレンジジュースがほしいです。
+bread|パン|We bought bread at the bakery.|パン屋でパンを買いました。
+rice|ごはん・米|I eat rice for breakfast.|朝食にごはんを食べます。
+egg|たまご|I had two eggs this morning.|今朝たまごを2つ食べました。
+meat|肉|He doesn't eat meat.|彼は肉を食べません。
+fish|魚|My cat likes fish.|私のねこは魚が好きです。
+vegetable|野菜|Eat your vegetables.|野菜を食べなさい。
+fruit|くだもの|What fruit do you like?|どのくだものが好きですか。
+strawberry|いちご|I love strawberry cake.|いちごのケーキが大好きです。
+cake|ケーキ|Mom made a cake for my birthday.|お母さんが誕生日にケーキを作ってくれました。
+cookie|クッキー|Let's make cookies.|クッキーを作ろう。
+sandwich|サンドイッチ|I made sandwiches for lunch.|お昼にサンドイッチを作りました。
+soup|スープ|This soup is hot.|このスープは熱いです。
+ice cream|アイスクリーム|Let's eat ice cream.|アイスクリームを食べよう。
+chocolate|チョコレート|I got chocolate from my friend.|友だちからチョコレートをもらいました。
+potato|じゃがいも|We need three potatoes.|じゃがいもが3つ必要です。
+lunch box|お弁当|I make my lunch box.|自分でお弁当を作ります。`,
+t:`morning|朝|I get up early in the morning.|朝早く起きます。
+afternoon|午後|I play tennis in the afternoon.|午後にテニスをします。
+evening|夕方・晩|I watch TV in the evening.|夕方テレビを見ます。
+night|夜|It's cold at night.|夜は寒いです。
+today|今日|What day is it today?|今日は何曜日ですか。
+tomorrow|明日|See you tomorrow.|また明日ね。
+yesterday|昨日|I went to the zoo yesterday.|昨日動物園に行きました。
+week|週|I go swimming twice a week.|週に2回泳ぎに行きます。
+weekend|週末|What do you do on weekends?|週末は何をしますか。
+month|月・1か月|My birthday is next month.|誕生日は来月です。
+year|年・〜さい|I'm ten years old.|私は10さいです。
+hour|1時間|The movie is two hours long.|その映画は2時間です。
+minute|分|Wait a minute.|ちょっと待って。
+birthday|誕生日|Happy birthday!|誕生日おめでとう！
+holiday|休日|Tomorrow is a holiday.|明日は休日です。
+vacation|（長い）休み|What did you do during summer vacation?|夏休みに何をしましたか。
+Monday|月曜日|I have a piano lesson on Mondays.|月曜日にピアノのレッスンがあります。
+Tuesday|火曜日|The test is on Tuesday.|テストは火曜日です。
+Wednesday|水曜日|Let's meet on Wednesday.|水曜日に会おう。
+Thursday|木曜日|I go to the library on Thursdays.|木曜日に図書館に行きます。
+Friday|金曜日|Friday is my favorite day.|金曜日がいちばん好きな日です。
+Saturday|土曜日|We go shopping on Saturday.|土曜日に買い物に行きます。
+Sunday|日曜日|I sleep late on Sundays.|日曜日はおそくまでねます。
+January|1月|It snows a lot in January.|1月は雪がたくさんふります。
+February|2月|February is very cold.|2月はとても寒いです。
+March|3月|School ends in March.|学校は3月に終わります。
+April|4月|School starts in April in Japan.|日本では4月に学校が始まります。
+May|5月|My birthday is in May.|私の誕生日は5月です。
+June|6月|It rains a lot in June.|6月は雨が多いです。
+July|7月|We go to the beach in July.|7月に海に行きます。
+August|8月|August is very hot.|8月はとても暑いです。
+September|9月|Our sports day is in September.|運動会は9月です。
+October|10月|The festival is in October.|お祭りは10月です。
+November|11月|November is cool.|11月はすずしいです。
+December|12月|We have a party in December.|12月にパーティーをします。`,
+n:`eleven|11|The store opens at eleven.|お店は11時に開きます。
+twelve|12|There are twelve months in a year.|1年は12か月です。
+fifteen|15|It's fifteen dollars.|それは15ドルです。
+twenty|20|I have twenty comic books.|マンガを20さつ持っています。
+thirty|30|The bus comes at seven thirty.|バスは7時30分に来ます。
+forty|40|It takes forty minutes.|40分かかります。
+fifty|50|There are fifty people here.|ここに50人います。
+hundred|100|It's two hundred yen.|それは200円です。
+thousand|1000|This game is three thousand yen.|このゲームは3000円です。
+first|1番目の・1日|My birthday is June first.|誕生日は6月1日です。
+second|2番目の・2日|My room is on the second floor.|私の部屋は2階です。
+third|3番目の・3日|Today is May third.|今日は5月3日です。
+fifth|5番目の・5日|The party is on the fifth.|パーティーは5日です。`,
+w:`weather|天気|How's the weather today?|今日の天気はどうですか。
+sunny|晴れた|It was sunny yesterday.|昨日は晴れていました。
+rainy|雨の|It's rainy, so let's stay home.|雨だから家にいよう。
+cloudy|くもりの|It's cloudy this morning.|今朝はくもりです。
+snowy|雪の|It was snowy in Hokkaido.|北海道は雪でした。
+windy|風が強い|It's windy today.|今日は風が強いです。
+hot|暑い・熱い|It's very hot today.|今日はとても暑いです。
+cold|寒い・冷たい|It's cold. Wear your coat.|寒いよ。コートを着て。
+warm|あたたかい|It's warm in spring.|春はあたたかいです。
+cool|すずしい・かっこいい|Your new bike is cool!|新しい自転車、かっこいいね！
+spring|春|I like spring the best.|春がいちばん好きです。
+summer|夏|We swim in summer.|夏は泳ぎます。
+fall|秋|Leaves turn red in fall.|秋は葉っぱが赤くなります。
+winter|冬|We ski in winter.|冬はスキーをします。
+rain|雨・雨がふる|It will rain tomorrow.|明日は雨がふるでしょう。
+snow|雪・雪がふる|We played in the snow.|雪の中で遊びました。`,
+a:`soccer|サッカー|Let's play soccer after school.|放課後サッカーをしよう。
+baseball|野球|My brother is on the baseball team.|兄は野球チームに入っています。
+basketball|バスケットボール|I watch basketball games on TV.|テレビでバスケットボールの試合を見ます。
+tennis|テニス|She plays tennis well.|彼女はテニスがじょうずです。
+swimming|水泳|Swimming is fun.|水泳は楽しいです。
+game|試合・ゲーム|We won the game!|試合に勝ったよ！
+movie|映画|Let's see a movie this weekend.|今週末、映画を見よう。
+concert|コンサート|The concert starts at six.|コンサートは6時に始まります。
+guitar|ギター|My father plays the guitar.|父はギターをひきます。
+piano|ピアノ|I practice the piano every day.|毎日ピアノを練習します。
+song|歌|This is my favorite song.|これは私のいちばん好きな歌です。
+dance|ダンス・おどる|I go to dance school.|ダンス教室に通っています。
+camping|キャンプ|We went camping last summer.|去年の夏キャンプに行きました。
+fishing|つり|My grandfather and I went fishing.|祖父とつりに行きました。
+shopping|買い物|Let's go shopping.|買い物に行こう。
+comic book|マンガ本|I read comic books at night.|夜にマンガを読みます。
+hobby|しゅみ|My hobby is cooking.|私のしゅみは料理です。
+team|チーム|Our team is strong.|私たちのチームは強いです。
+ball|ボール|Throw the ball to me.|ボールをこっちに投げて。
+contest|コンテスト・大会|I'm in the speech contest.|スピーチコンテストに出ます。`,
+pl:`park|公園|Let's go to the park.|公園に行こう。
+station|駅|The station is near my house.|駅は家の近くです。
+hospital|病院|My aunt works at the hospital.|おばは病院で働いています。
+museum|博物館・美術館|We visited the museum.|博物館に行きました。
+zoo|動物園|There are many animals at the zoo.|動物園にはたくさんの動物がいます。
+aquarium|水族館|I saw dolphins at the aquarium.|水族館でイルカを見ました。
+restaurant|レストラン|Let's eat at that restaurant.|あのレストランで食べよう。
+store|店|The store closes at eight.|その店は8時に閉まります。
+supermarket|スーパー|Mom goes to the supermarket every day.|お母さんは毎日スーパーに行きます。
+bookstore|本屋|I bought a book at the bookstore.|本屋で本を買いました。
+bakery|パン屋|The bakery opens at seven.|パン屋は7時に開きます。
+post office|郵便局|Where is the post office?|郵便局はどこですか。
+city|市・都市|Tokyo is a big city.|東京は大きな都市です。
+town|町|I live in a small town.|小さな町に住んでいます。
+country|国|What country do you want to visit?|どの国に行きたいですか。
+airport|空港|We went to the airport by bus.|バスで空港に行きました。
+beach|海辺・浜|Let's go to the beach.|海に行こう。
+mountain|山|We climbed a mountain.|山に登りました。
+river|川|We swam in the river.|川で泳ぎました。
+lake|湖|There is a lake near my house.|家の近くに湖があります。
+sea|海|I can see the sea from my room.|部屋から海が見えます。
+bus|バス|I go to school by bus.|バスで学校に行きます。
+train|電車|The train is late.|電車がおくれています。
+bike|自転車|I ride my bike to the park.|自転車で公園に行きます。
+car|車|My father washes the car on Sundays.|父は日曜日に車を洗います。
+plane|飛行機|We went to Okinawa by plane.|飛行機で沖縄に行きました。
+hotel|ホテル|We stayed at a hotel.|ホテルにとまりました。
+street|通り|There are many shops on this street.|この通りにはお店がたくさんあります。`,
+v:`go|行く|I go to bed at nine.|9時にねます。
+come|来る|Can you come to my party?|私のパーティーに来られる？
+get|手に入れる・もらう|I got a letter from Ken.|ケンから手紙をもらいました。
+make|作る|Let's make a cake.|ケーキを作ろう。
+take|持っていく・（乗り物に）乗る|Take the bus to the station.|駅までバスに乗って。
+have|持っている・飼っている・食べる|I have a dog.|犬を飼っています。
+eat|食べる|What do you want to eat?|何が食べたい？
+drink|飲む|I drink tea after dinner.|夕食後にお茶を飲みます。
+cook|料理する|My father cooks on weekends.|父は週末に料理します。
+play|遊ぶ・（スポーツを）する・ひく|We play outside after school.|放課後外で遊びます。
+watch|（じっと）見る|I watch TV after dinner.|夕食後にテレビを見ます。
+see|見える・会う|I saw Mike at the park.|公園でマイクに会いました。
+look|見る|Look at the sky!|空を見て！
+listen|聞く|Listen to the teacher.|先生の話を聞きなさい。
+hear|聞こえる|Can you hear me?|聞こえますか。
+read|読む|I read a book every night.|毎晩本を読みます。
+write|書く|Write your name here.|ここに名前を書いて。
+speak|話す|Can you speak English?|英語を話せますか。
+talk|話す・しゃべる|We talked about the trip.|旅行について話しました。
+tell|伝える・教える|Tell me about your family.|家族について教えて。
+say|言う|What did you say?|何て言ったの？
+ask|たずねる|Ask your teacher.|先生に聞いてごらん。
+study|勉強する|I study English with my sister.|姉と英語を勉強します。
+learn|学ぶ・覚える|I want to learn Chinese.|中国語を学びたいです。
+teach|教える|My mother teaches music.|母は音楽を教えています。
+practice|練習する|I practice soccer every day.|毎日サッカーを練習します。
+visit|訪ねる|We visited Kyoto last year.|去年京都を訪れました。
+buy|買う|I bought a new bag.|新しいかばんを買いました。
+help|手伝う・助ける|Can you help me with my homework?|宿題を手伝ってくれる？
+use|使う|Can I use your phone?|電話を使ってもいい？
+need|必要とする|I need a new notebook.|新しいノートが必要です。
+want|ほしい|I want a dog.|犬がほしいです。
+live|住む|I live in Chiba.|千葉に住んでいます。
+stay|とまる・（ずっと）いる|I stayed home yesterday.|昨日は家にいました。
+leave|出発する・置いていく|The bus leaves at eight.|バスは8時に出発します。
+arrive|着く|We arrived at the hotel at five.|5時にホテルに着きました。
+start|始める・始まる|The game starts at two.|試合は2時に始まります。
+finish|終える|I finished my homework.|宿題を終えました。
+open|開ける|Open the door, please.|ドアを開けてください。
+close|閉める|Close your books.|本を閉じなさい。
+wash|洗う|Wash your hands.|手を洗いなさい。
+clean|そうじする|I clean my room on Saturdays.|土曜日に部屋をそうじします。
+run|走る|He runs very fast.|彼はとても速く走ります。
+walk|歩く・散歩させる|I walk my dog every morning.|毎朝犬を散歩させます。
+sing|歌う|Let's sing a song.|歌を歌おう。
+draw|（絵を）かく|I like to draw animals.|動物の絵をかくのが好きです。
+sleep|ねむる|I sleep eight hours.|8時間ねます。
+get up|起きる|I get up at six.|6時に起きます。
+call|電話する・呼ぶ|I'll call you tonight.|今夜電話するね。
+give|あげる・あたえる|I gave her a present.|彼女にプレゼントをあげました。
+bring|持ってくる|Bring your lunch tomorrow.|明日はお弁当を持ってきてね。
+forget|忘れる|Don't forget your umbrella.|かさを忘れないで。
+know|知っている|I know that boy.|あの男の子を知っています。
+think|思う・考える|I think it's a good idea.|いい考えだと思います。
+wait|待つ|Please wait here.|ここで待っていてください。
+wear|着ている・身につけている|She is wearing a red hat.|彼女は赤いぼうしをかぶっています。
+lose|なくす・負ける|I lost my key.|かぎをなくしました。
+find|見つける|I found my cat under the bed.|ベッドの下でねこを見つけました。
+enjoy|楽しむ|I enjoyed the party.|パーティーを楽しみました。
+travel|旅行する|I want to travel to Australia.|オーストラリアに旅行したいです。`,
+j:`big|大きい|That is a big dog.|あれは大きな犬です。
+small|小さい|My house is small.|私の家は小さいです。
+long|長い|She has long hair.|彼女は長いかみをしています。
+short|短い・背が低い|The movie was short.|その映画は短かったです。
+new|新しい|I have a new bike.|新しい自転車を持っています。
+old|古い・年をとった|This is an old temple.|これは古いお寺です。
+young|若い|My aunt is young.|おばは若いです。
+tall|背が高い|My brother is tall.|兄は背が高いです。
+good|よい・じょうずな|You are good at singing.|歌がじょうずだね。
+nice|すてきな|That's a nice hat.|すてきなぼうしだね。
+beautiful|美しい・きれいな|The flowers are beautiful.|花がきれいです。
+kind|親切な|She is kind to everyone.|彼女はみんなに親切です。
+happy|うれしい・幸せな|I'm happy to see you.|会えてうれしいです。
+sad|悲しい|The story was sad.|その話は悲しかったです。
+busy|いそがしい|I'm busy today.|今日はいそがしいです。
+free|ひまな・無料の|Are you free this afternoon?|今日の午後ひま？
+tired|つかれた|I'm tired after the game.|試合のあとでつかれています。
+hungry|おなかがすいた|I'm hungry. Let's eat.|おなかがすいた。食べよう。
+sick|病気の|He is sick in bed.|彼は病気でねています。
+easy|かんたんな|The test was easy.|テストはかんたんでした。
+difficult|むずかしい|This question is difficult.|この問題はむずかしいです。
+interesting|おもしろい（興味深い）|This book is interesting.|この本はおもしろいです。
+exciting|わくわくする|The game was exciting.|試合はわくわくしました。
+famous|有名な|He is a famous singer.|彼は有名な歌手です。
+popular|人気がある|This song is popular.|この歌は人気があります。
+favorite|いちばん好きな|Blue is my favorite color.|青がいちばん好きな色です。
+expensive|（値段が）高い|This watch is expensive.|この腕時計は高いです。
+cheap|安い|This shirt is cheap.|このシャツは安いです。
+fast|速い・速く|The train is fast.|その電車は速いです。
+early|早い・早く|I got up early.|早く起きました。
+late|おそい・おくれた|Don't be late.|おくれないでね。
+always|いつも|I always walk to school.|いつも歩いて学校に行きます。
+usually|ふだんは|I usually get up at six.|ふだんは6時に起きます。
+often|よく・しばしば|I often go to the library.|よく図書館に行きます。
+sometimes|ときどき|I sometimes eat pizza.|ときどきピザを食べます。
+never|けっして〜ない|I never drink coffee.|コーヒーはけっして飲みません。
+together|いっしょに|Let's play together.|いっしょに遊ぼう。
+very|とても|It's very cold today.|今日はとても寒いです。
+too|〜も・〜すぎる|I like dogs, too.|私も犬が好きです。
+soon|すぐに|See you soon.|またすぐ会おうね。
+again|もう一度・また|Please say that again.|もう一度言ってください。
+here|ここに|Come here.|ここに来て。
+there|そこに|Put it there.|そこに置いて。`};
+
+const W=[];const seen=new Set();
+for(const[k] of CATS){RAW[k].trim().split('\n').forEach(l=>{const[w,m,e,j]=l.split('|').map(s=>s.trim());const id=w.toLowerCase();if(seen.has(id))return;seen.add(id);W.push({id,w,m,e,j,c:k})})}
+const CN=Object.fromEntries(CATS);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='eiken4-cards-v1',DAY=864e5,IV=[0,1,2,4,7,14,30];
+let S={},O={cat:'all',mode:'listen',rate:'0.9',num:'20'};
+try{S=JSON.parse(localStorage.getItem(KEY)||'{}')||{};O=Object.assign(O,JSON.parse(localStorage.getItem(KEY+'-o')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(KEY+'-o',JSON.stringify(O))}catch(e){}};
+
+const TTS='speechSynthesis' in window;let voice=null;
+const pickVoice=()=>{if(!TTS)return;const vs=speechSynthesis.getVoices();voice=vs.find(v=>/en[-_]US/i.test(v.lang)&&/Samantha|Google|Aria|Jenny/i.test(v.name))||vs.find(v=>/en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang))||null};
+if(TTS){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}else{$('warn').innerHTML='<div class="warn">この端末・ブラウザでは読み上げが使えません。SafariかChromeで開くと音が出ます。「見て答える」なら使えます。</div>'}
+const say=t=>{if(!TTS)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/~/g,'').replace(/\s+([?.!,])/g,'$1'));u.lang='en-US';if(voice)u.voice=voice;u.rate=+O.rate;speechSynthesis.speak(u)}catch(e){}};
+const SPK='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a4.5 4.5 0 0 1 0 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M18.5 6a8 8 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+
+const pool=()=>O.cat==='all'?W:W.filter(w=>w.c===O.cat);
+const isDue=w=>S[w.id]&&S[w.id].d<=Date.now();
+const lvl=w=>S[w.id]?S[w.id].l:0;
+function stats(){const p=pool();const learn=p.filter(w=>lvl(w)>=3).length;$('sLearn').textContent=learn;$('sAll').textContent=p.length;$('sDue').textContent=p.filter(isDue).length;$('barI').style.width=(p.length?learn/p.length*100:0)+'%'}
+
+let Q=[],i=0,shown=false,res=[],phase='start';
+function build(){const p=pool(),n=+O.num,now=Date.now();
+  const due=p.filter(isDue).sort((a,b)=>lvl(a)-lvl(b)||S[a.id].d-S[b.id].d);
+  const fresh=p.filter(w=>!S[w.id]).sort(()=>Math.random()-.5);
+  Q=due.concat(fresh).slice(0,n);
+  if(!Q.length)Q=p.slice().sort((a,b)=>(S[a.id]?.d||0)-(S[b.id]?.d||0)).slice(0,n);
+  i=0;res=[];shown=false;}
+function grade(ok){const w=Q[i];const s=S[w.id]||{l:0,d:0,n:0,x:0};s.n++;
+  if(ok){s.l=Math.min(s.l+1,IV.length-1);s.d=Date.now()+IV[s.l]*DAY}else{s.l=0;s.d=Date.now();s.x++;if(!Q.slice(i+1).includes(w))Q.push(w)}
+  S[w.id]=s;res.push({w,ok});save();i++;shown=false;stats();list();
+  if(i>=Q.length){phase='done';render()}else{render();if(O.mode==='listen')say(Q[i].w)}}
+
+function render(){const c=$('card'),k=$('ctrl');c.classList.remove('flip');void c.offsetWidth;c.classList.add('flip');
+  if(phase==='start'){const p=pool();const d=p.filter(isDue).length,f=p.filter(w=>!S[w.id]).length;
+    c.innerHTML=`<div class="tag">${esc(O.cat==='all'?'ぜんぶ':CN[O.cat])}</div><div class="word en" style="font-size:clamp(30px,6vw,44px)">Ready?</div><p class="hint">今日は ${Math.min(+O.num,d+f||+O.num)} 枚やろう</p><p class="note" style="color:#5c5333;margin:6px 0 0">復習 ${d} 枚・新しい単語 ${f} 枚が待っています</p>`;
+    k.innerHTML='<div class="btns one"><button class="big go" id="bStart">はじめる</button></div>';
+    $('bStart').onclick=()=>{build();phase='card';render();if(O.mode==='listen')say(Q[0].w)};return}
+  if(phase==='done'){const ok=res.filter(r=>r.ok).length;const ng=[...new Map(res.filter(r=>!r.ok).map(r=>[r.w.id,r.w])).values()];
+    c.innerHTML=`<div class="done"><div class="word">おわり！</div><p class="mean">わかった ${ok}　まだ ${res.length-ok}</p>${ng.length?'<p class="hint" style="margin:0">まちがえた単語（あした また出ます）</p><ul>'+ng.map(w=>`<li><b class="en">${esc(w.w)}</b><span>${esc(w.m)}</span></li>`).join('')+'</ul>':'<p class="hint">ぜんぶ正解！すごい！</p>'}</div>`;
+    k.innerHTML='<div class="btns one"><button class="big go" id="bAgain">もう1セットやる</button></div>';
+    $('bAgain').onclick=()=>{build();phase='card';render();if(O.mode==='listen')say(Q[0].w)};return}
+  const w=Q[i];const top=`<div class="tag">${esc(CN[w.c])}</div><div class="cnt">${i+1} / ${Q.length}</div>`;
+  if(!shown){c.innerHTML=top+(O.mode==='listen'?`<button class="spk" id="bSay" aria-label="もう一度聞く">${SPK}</button><p class="hint">聞こえた英語の意味は？<br>声に出して言ってみよう</p>`:`<div class="word en">${esc(w.w)}</div><button class="spk sm" id="bSay" aria-label="読み上げ">${SPK}</button><p class="hint">意味は？　声に出して言ってみよう</p>`);
+    k.innerHTML='<div class="btns one"><button class="big go" id="bShow">こたえを見る</button></div>';$('bShow').onclick=reveal}
+  else{c.innerHTML=top+`<div class="word en">${esc(w.w)}</div><div class="mean">${esc(w.m)}</div><div class="ex"><button class="spk sm" id="bEx" aria-label="例文を聞く">${SPK}</button><div><p class="e en">${esc(w.e)}</p><p class="j">${esc(w.j)}</p></div></div>`;
+    k.innerHTML='<div class="btns"><button class="big ng" id="bNg">× まだ</button><button class="big ok" id="bOk">○ わかった</button></div>';
+    $('bNg').onclick=()=>grade(false);$('bOk').onclick=()=>grade(true);$('bEx').onclick=()=>say(w.e);
+    const b=document.createElement('button');b.className='spk sm';b.id='bSay';b.setAttribute('aria-label','単語を聞く');b.innerHTML=SPK;b.style.marginBottom='6px';c.insertBefore(b,c.querySelector('.word'))}
+  $('bSay').onclick=()=>say(w.w)}
+function reveal(){if(phase!=='card'||shown)return;shown=true;render();say(Q[i].w)}
+
+function list(){const q=$('q').value.trim().toLowerCase();const rows=pool().filter(w=>!q||w.w.toLowerCase().includes(q)||w.m.includes(q));
+  $('list').innerHTML=rows.length?rows.map(w=>{const l=lvl(w);return `<tr><td><button class="w en" data-s="${esc(w.w)}">${esc(w.w)}</button></td><td>${esc(w.m)}</td><td><span class="en">${esc(w.e)}</span><br><span class="note">${esc(w.j)}</span></td><td class="lv" aria-label="おぼえ度${l}">${'●'.repeat(Math.min(l,3))}${'○'.repeat(3-Math.min(l,3))}</td></tr>`}).join(''):'<tr><td colspan="4">見つかりませんでした</td></tr>'}
+$('list').onclick=e=>{const b=e.target.closest('[data-s]');if(b)say(b.dataset.s)};
+$('q').oninput=list;
+
+$('cat').innerHTML='<option value="all">ぜんぶ（'+W.length+'語）</option>'+CATS.map(([k,n])=>`<option value="${k}">${n}（${W.filter(w=>w.c===k).length}語）</option>`).join('');
+$('cat').value=O.cat;$('cat').onchange=e=>{O.cat=e.target.value;save();phase='start';stats();list();render()};
+for(const g of['mode','rate','num']){const el=$(g);const sync=()=>el.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===O[g]));sync();
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;O[g]=b.dataset.v;save();sync();if(g==='rate')say('Hello');if(g!=='rate'&&phase!=='card'){phase='start';render()}else if(g==='mode'&&phase==='card'){render()}}}
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;
+  if(e.code==='Space'){e.preventDefault();if(phase==='card'&&!shown)reveal();else if(phase!=='card')$('ctrl').querySelector('button')?.click()}
+  else if(phase==='card'&&shown&&e.key==='1')grade(false);else if(phase==='card'&&shown&&e.key==='2')grade(true);
+  else if(e.key.toLowerCase()==='r'&&phase==='card')say(Q[i].w)});
+stats();list();render();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
+}
+</script>
+</body>
+</html>
